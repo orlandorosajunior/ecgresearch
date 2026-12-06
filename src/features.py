@@ -96,6 +96,15 @@ def signal_features(dataset_dir: str, record_id: str, sr_hz: float = 591.0) -> d
                 feats["hrv_rr_mean"] = np.nan
                 feats["hrv_rr_std"] = np.nan
                 feats["hrv_n_peaks"] = len(peaks)
+
+    # FC robusta (por trecho, passa-banda + envelope, descarte de RR
+    # impossível) — substitui, como medida de FC, a contagem de picos acima
+    # que falha em QRS pequeno/ruído (ver src/heart_rate.py).
+    from .heart_rate import estimate_heart_rate
+    fc = estimate_heart_rate(signal, quality, sr_hz, LEAD_NAMES)
+    feats["hrv_fc_media"] = fc["fc_media_bpm"]
+    feats["hrv_fc_min"] = fc["fc_min_bpm"]
+    feats["hrv_fc_max"] = fc["fc_max_bpm"]
     return feats
 
 

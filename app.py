@@ -861,6 +861,11 @@ with tab_predict:
                     if vals.size:
                         row[f"sig_{lead}_mean"] = float(np.mean(vals))
                         row[f"sig_{lead}_std"] = float(np.std(vals))
+                from src.heart_rate import estimate_heart_rate
+                _fc = estimate_heart_rate(matrix, quality, plot_sr, LEAD_NAMES)
+                row["hrv_fc_media"] = _fc["fc_media_bpm"]
+                row["hrv_fc_min"] = _fc["fc_min_bpm"]
+                row["hrv_fc_max"] = _fc["fc_max_bpm"]
                 d2_idx = LEAD_NAMES.index("D2")
                 if d2_idx < matrix.shape[0]:
                     d2 = matrix[d2_idx][~np.isnan(matrix[d2_idx])]
@@ -898,6 +903,7 @@ with tab_predict:
                     pass
 
             medidas_estimadas = None
+            medidas_diretas = set()
             if usando_companion:
                 nan = float("nan")
                 row["peso_kg_num"] = demo_sinal["peso"] or nan
@@ -910,6 +916,9 @@ with tab_predict:
                 from src.two_stage import predict_stage1
                 X_s1 = pd.DataFrame([row]).reindex(columns=_comp["stage1_feature_cols"])
                 medidas_estimadas = predict_stage1(_comp["stage1_models"], X_s1)
+                from src.two_stage import aplicar_fc_direta
+                medidas_estimadas, medidas_diretas = aplicar_fc_direta(
+                    medidas_estimadas, row, colunas_etapa1=_comp["stage1_feature_cols"])
                 row.update(medidas_estimadas)
 
             X_new = pd.DataFrame([row])
@@ -927,9 +936,13 @@ with tab_predict:
                              "eixo_qrs_num": "Eixo QRS (°)", "duracao_qrs_ms_num": "Duração QRS (ms)",
                              "intervalo_pr_ms_num": "Intervalo PR (ms)", "intervalo_qt_ms_num": "Intervalo QT (ms)"}
                     st.dataframe(pd.DataFrame({"Medida": [nomes.get(k, k) for k in medidas_estimadas],
-                                               "Estimativa": [round(v, 1) for v in medidas_estimadas.values()]}),
+                                               "Valor": [round(v, 1) for v in medidas_estimadas.values()],
+                                               "Origem": ["medida no traçado" if k in medidas_diretas else "estimada pelo modelo"
+                                                          for k in medidas_estimadas]}),
                                  hide_index=True)
-                    st.caption("Estimativas aprendidas dos laudos do treino; têm erro — veja a qualidade por medida na aba de treino.")
+                    st.caption("A FC é medida direto no traçado quando há batimentos suficientes. As demais medidas são "
+                               "estimativas aprendidas dos laudos do treino e têm erro grande (aproximam-se da média do "
+                               "treino); confira com o traçado.")
 
             
             from src.model import LIMIAR_PADRAO, LIMIAR_MIN, LIMIAR_MAX

@@ -233,24 +233,36 @@ def fill_lead_names(names):
 
 def read_page_params(img_rotated):
     """Lê mm/s e mm/mV do cabeçalho da página (após rotação). Usa OCR;
-    se indisponível ou não encontrar, usa os padrões (50 mm/s, 10 mm/mV)."""
-    header = img_rotated[:150, :]
-    header_up = cv2.resize(header, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC)
-    speed, sens = SPEED_MM_S_DEFAULT, SENS_MM_MV_DEFAULT
+    se indisponível ou não encontrar, usa os padrões (50 mm/s, 10 mm/mV).
+
+    O texto "Exame: ... 25.0 mm/s 10 mm/mV" fica entre ~200 e ~300 px do topo
+    em alguns modelos de laudo, então o cabeçalho é lido nos 400 px iniciais
+    (ler só 150 px devolvia texto vazio e a velocidade caía no padrão de 50
+    mm/s, dobrando a FC das páginas de 25 mm/s). Decimais ("25.0") e as
+    leituras ruins de "mV" pelo OCR ("mYV", "mvV") são aceitos."""
+    speed, sens = None, None
     try:
         import pytesseract
-        try:
-            text = pytesseract.image_to_string(header_up, lang="por")
-        except Exception:
-            text = pytesseract.image_to_string(header_up, lang="eng")
-        m_speed = re.search(r"(\d+)\s*mm\s*/\s*s", text, re.IGNORECASE)
-        m_sens = re.search(r"(\d+)\s*mm\s*/\s*m[Vv]", text, re.IGNORECASE)
-        if m_speed:
-            speed = float(m_speed.group(1))
-        if m_sens:
-            sens = float(m_sens.group(1))
+        for y1 in (150, 400):
+            header_up = cv2.resize(img_rotated[:y1, :], None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC)
+            try:
+                text = pytesseract.image_to_string(header_up, lang="por")
+            except Exception:
+                text = pytesseract.image_to_string(header_up, lang="eng")
+            m_speed = re.search(r"(\d+(?:[.,]\d+)?)\s*mm\s*/\s*s\b", text, re.IGNORECASE)
+            m_sens = re.search(r"(\d+(?:[.,]\d+)?)\s*mm\s*/\s*m[A-Za-z]", text, re.IGNORECASE)
+            if m_speed and speed is None:
+                speed = float(m_speed.group(1).replace(",", "."))
+            if m_sens and sens is None:
+                sens = float(m_sens.group(1).replace(",", "."))
+            if speed is not None and sens is not None:
+                break
     except Exception:
         pass
+    if speed is None or speed <= 0:
+        speed = SPEED_MM_S_DEFAULT
+    if sens is None or sens <= 0:
+        sens = SENS_MM_MV_DEFAULT
     return speed, sens
 
 
@@ -399,8 +411,12 @@ def extract_waveform_from_pdf(pdf_path: str, poppler_path: str = None, progress_
         arrays = [resample_signal(sig_mv, sr_orig, sr_alvo) for sig_mv, sr_orig in segs]
         consolidated[lead] = np.concatenate(arrays)
 
-    sr_counts = Counter(round(v) for v in sr_final_lead.values())
-    sr_final = float(sr_counts.most_common(1)[0][0])
+    # Uma única taxa por exame: páginas com velocidades diferentes (D2 longo a
+    # 25 mm/s, demais a 50 mm/s) deixavam cada derivação em uma taxa, mas só a
+    # moda era devolvida. Reamostra tudo para a maior taxa.
+    sr_final = float(max(sr_final_lead.values()))
+    for lead in list(consolidated.keys()):
+        consolidated[lead] = resample_signal(consolidated[lead], sr_final_lead[lead], sr_final)
     max_len = max(len(s) for s in consolidated.values())
 
     matrix = np.full((len(STANDARD_LEADS), max_len), np.nan, dtype=np.float32)

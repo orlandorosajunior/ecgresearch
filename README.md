@@ -405,3 +405,19 @@ Para trocar uma senha nesse modo, gere um trecho novo e substitua a seção do u
 - `packages.txt` instala `poppler-utils` (leitura de PDF) e `tesseract-ocr` (OCR do cabeçalho). Deve ficar na raiz do repositório, ao lado do `app.py`.
 - O caminho `poppler\Library\bin` só é usado no Windows, e só se a pasta existir; em Linux vale o Poppler do sistema.
 - Modelos salvos em `models/` com outra versão do scikit-learn geram avisos de "InconsistentVersionWarning". Para evitar, treine com a mesma versão do servidor ou fixe a versão no `requirements.txt` (por exemplo `scikit-learn==1.9.1`).
+
+## Frequência cardíaca medida no traçado (src/heart_rate.py)
+O detector antigo (picos acima de média + 1,5 desvio na D2) contava ondas T, ruído e o pulso de calibração como batimentos, e chegava a estimar 400 bpm. O novo estimador:
+- trabalha por trecho contínuo do sinal (as faixas do PDF vêm separadas por NaN; intervalos nunca cruzam uma emenda);
+- usa passa-banda 5-30 Hz e envelope do QRS (estilo Pan-Tompkins), limiar relativo ao pico típico, e descarta picos muito maiores que o típico (calibração, artefato);
+- descarta intervalos RR fora de 30-300 bpm e usa a mediana entre as derivações;
+- devolve NaN quando não há batimentos suficientes (melhor sem número que com número errado).
+
+Validação nos 253 exames do dataset (FC média do laudo): erro médio de 8,5 bpm e correlação 0,98 (detector antigo: 30,2 bpm e 0,57; baseline "chutar a mediana": 24,8 bpm). Dentro de 15% do laudo: 93% dos exames (antigo: 54%). No exame de teste "Suzi" (laudo: média 87, mínima 44), a estimativa foi média 84,5.
+
+Uso: as colunas `hrv_fc_media/min/max` entram no grupo de sinal "HRV". Em treinamentos NOVOS, a etapa 1 do modelo sem laudo as usa como entrada e calibra contra o laudo (erro 5,7 bpm na FC média). Treinamentos ANTIGOS não as conhecem: na análise sem laudo, a FC é então tomada direto do traçado (tabela "Medidas estimadas", coluna "Origem"). Retreine para o ganho completo.
+
+Limitações: as demais medidas (eixos, QRS, PR, QT) continuam sendo estimativas que se aproximam da média do treino; a delineação de ondas é fraca em cão e gato. No exame de teste, o eixo QRS foi estimado em ~38 graus contra -22 graus no laudo.
+
+## Leitura do cabeçalho do PDF (velocidade e sensibilidade)
+Em alguns modelos de laudo, o texto "25.0 mm/s 10 mm/mV" fica a ~200-300 px do topo da página rotacionada. A leitura antiga olhava só os 150 px iniciais, não achava nada e assumia 50 mm/s em silêncio, dobrando a escala de tempo (e a FC) das páginas de 25 mm/s. Agora o cabeçalho é lido em 400 px, aceita decimais ("25.0") e as leituras ruins de "mV" pelo OCR, e as derivações de páginas com velocidades diferentes são reamostradas para uma única taxa por exame. O gerador de dataset (`extracaov2.py`) recebeu as mesmas correções.

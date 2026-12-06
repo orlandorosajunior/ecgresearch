@@ -32,6 +32,47 @@ DEMOGRAPHIC_COLS = ["peso_kg_num", "idade_anos", "especie_cao", "sexo_femea"]
 MIN_VALID = 20
 
 
+# medida do laudo <- feature de FC medida direto no traçado (src/heart_rate.py)
+FC_DIRETA = {
+    "fc_media_bpm_num": "hrv_fc_media",
+    "fc_min_bpm_num": "hrv_fc_min",
+    "fc_max_bpm_num": "hrv_fc_max",
+}
+
+
+def aplicar_fc_direta(medidas, features, colunas_etapa1=None):
+    """Para treinamentos ANTIGOS, cuja etapa 1 não conhecia a FC robusta,
+    troca a FC estimada pela FC medida direto no traçado (erro ~8,5 bpm na FC
+    média, contra ~30 bpm do detector simples antigo). Para treinamentos
+    novos (a etapa 1 já recebe hrv_fc_* como entrada e calibra a medida
+    contra o laudo, erro ~5,7 bpm), a regressão é mantida: `colunas_etapa1`
+    traz as colunas que a etapa 1 usou, e as medidas cuja feature está nelas
+    não são trocadas.
+
+    `medidas`: dict (1 exame) ou DataFrame; `features`: dict/Series (1 exame)
+    ou DataFrame com as colunas hrv_fc_*. Devolve (medidas, diretas) onde
+    `diretas` é o conjunto de nomes de medida que vieram do traçado."""
+    diretas = set()
+    usadas = set(colunas_etapa1 or [])
+    if isinstance(medidas, dict):
+        for med, feat in FC_DIRETA.items():
+            if feat in usadas:
+                continue
+            v = features.get(feat, np.nan) if hasattr(features, "get") else np.nan
+            if v is not None and v == v:
+                medidas[med] = float(v)
+                diretas.add(med)
+        return medidas, diretas
+    for med, feat in FC_DIRETA.items():
+        if feat in features.columns and feat not in usadas:
+            v = features[feat].reindex(medidas.index)
+            mask = v.notna()
+            medidas.loc[mask, med] = v[mask]
+            if mask.any():
+                diretas.add(med)
+    return medidas, diretas
+
+
 def _make_regressor(random_state=42):
     return Pipeline([
         ("imputer", SimpleImputer(strategy="median")),
