@@ -381,3 +381,21 @@ Ao treinar (e na ablação), a aba mostra uma barra com a etapa atual (extraçã
 
 ## Trocar senhas (tela do treinador)
 Na aba própria "Usuários e senhas" (separada do treinamento, visível só ao treinador), o treinador vê a lista de usuários e perfis e pode trocar a senha de qualquer um (mínimo de 6 caracteres, com confirmação). Nome e perfil são mantidos; só o hash/salt mudam em `config/users.json`. Pela linha de comando, `python manage_users.py passwd <usuario>` continua valendo.
+
+## Usuários nos secrets do Streamlit Cloud (persistentes)
+No Streamlit Cloud o disco é temporário: `config/users.json` volta ao padrão a cada reinício. Para manter usuários e senhas, defina-os nos secrets (Manage app > Settings > Secrets). Se houver uma seção `[users.<login>]`, o app usa SOMENTE os secrets e ignora `config/users.json` (e as contas padrão admin/admin123 deixam de existir).
+
+1. Gere o trecho de cada usuário, no seu computador: `python manage_users.py toml --username joana --password "senha" --role treinador --nome "Joana"`, ou na aba "Usuários e senhas" do próprio app (modo secrets).
+2. Cole os trechos nos secrets, por exemplo:
+
+```
+[users.joana]
+nome = "Joana"
+role = "treinador"
+hash = "..."
+salt = "..."
+```
+
+3. Salve. O app reinicia com os usuários novos. Os secrets guardam só o hash, não a senha.
+
+Para trocar uma senha nesse modo, gere um trecho novo e substitua a seção do usuário. Garanta que ao menos um usuário tenha perfil "treinador", senão ninguém acessa o treinamento. Atenção: os modelos treinados também ficam no disco temporário; no Streamlit Cloud, treine localmente e inclua a pasta `models/` no repositório se quiser que persistam.

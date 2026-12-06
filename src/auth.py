@@ -59,18 +59,79 @@ def _default_users() -> dict:
     }
 
 
+def _users_from_secrets():
+    """Usuários definidos nos *secrets* do Streamlit (seção [users.<login>]
+    com nome, role, hash e salt), ou None se não houver. Em hospedagem com
+    disco temporário (Streamlit Cloud) esta é a forma de os usuários e
+    senhas sobreviverem a reinícios."""
+    try:
+        import streamlit as st
+        bruto = st.secrets.get("users")
+        if not bruto:
+            return None
+        users = {}
+        for login, v in dict(bruto).items():
+            v = dict(v)
+            if v.get("role") not in ROLES or not v.get("hash") or not v.get("salt"):
+                raise RuntimeError(f"Usuário '{login}' nos secrets precisa de role ({'/'.join(ROLES)}), hash e salt.")
+            users[str(login)] = {"nome": v.get("nome", str(login)), "role": v["role"],
+                                 "hash": v["hash"], "salt": v["salt"]}
+        return users
+    except RuntimeError:
+        raise
+    except Exception:
+        return None  # sem streamlit, sem secrets.toml, etc.
+
+
+def users_in_secrets() -> bool:
+    return _users_from_secrets() is not None
+
+
+def secrets_toml_entry(username: str, password: str, role: str, nome: str = "") -> str:
+    """Trecho TOML para colar nos secrets do Streamlit Cloud."""
+    if role not in ROLES:
+        raise ValueError(f"Perfil inválido: {role!r}.")
+    digest, salt = _hash_password(password)
+    return (f'[users.{username}]\nnome = "{nome or username}"\nrole = "{role}"\n'
+            f'hash = "{digest}"\nsalt = "{salt}"\n')
+
+
+def _bloquear_se_secrets(path):
+    if path == USERS_PATH_DEFAULT and users_in_secrets():
+        raise RuntimeError("Os usuários vêm dos secrets do Streamlit e não podem ser alterados pelo app. "
+                           "Gere o trecho com a ferramenta de hash e atualize os secrets.")
+
+
 def load_users(path: str = USERS_PATH_DEFAULT) -> dict:
     """Carrega o arquivo de usuários, criando um padrão (com senhas de
     exemplo — TROQUE-AS) se ainda não existir."""
-    if not os.path.exists(path):
+    if path == USERS_PATH_DEFAULT:
+        do_secrets = _users_from_secrets()
+        if do_secrets is not None:
+            return do_secrets
+    conteudo = ""
+    if os.path.exists(path):
+        with open(path, "r", encoding="utf-8-sig") as f:
+            conteudo = f.read()
+    if not conteudo.strip():
+        # arquivo ausente OU vazio (ex.: placeholder versionado no git):
+        # não há nenhum usuário a proteger, então cria o padrão.
         users = _default_users()
         save_users(users, path)
         return users
-    with open(path, "r", encoding="utf-8") as f:
-        return json.load(f)
+    try:
+        return json.loads(conteudo)
+    except json.JSONDecodeError as e:
+        # Não sobrescreve: um arquivo corrompido pode ter usuários reais, e
+        # recriar o padrão silenciosamente reabriria o acesso com senha conhecida.
+        raise RuntimeError(
+            f"O arquivo de usuários '{path}' não é um JSON válido ({e}). "
+            "Corrija ou apague o arquivo para que o padrão seja recriado."
+        ) from None
 
 
 def save_users(users: dict, path: str = USERS_PATH_DEFAULT):
+    _bloquear_se_secrets(path)
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(users, f, ensure_ascii=False, indent=2)

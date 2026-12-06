@@ -18,7 +18,7 @@ from src.model import train_multilabel, predict_multilabel
 from src.orientations import get_orientation, DISCLAIMER
 from src import model_registry, dataset_manager
 from src.categorize import categorize_diagnosis
-from src.auth import authenticate, change_password, list_users, MIN_PASSWORD_LEN
+from src.auth import authenticate, change_password, list_users, users_in_secrets, secrets_toml_entry, ROLES, MIN_PASSWORD_LEN
 from src.data_quality import find_possible_duplicate_animals
 from src.validation import comparar_laudo_vs_sinal
 
@@ -578,19 +578,39 @@ if is_treinador:
         pd.DataFrame([{"Usuário": u, "Nome": v["nome"], "Perfil": v["role"]} for u, v in _usuarios.items()]),
         hide_index=True, width='stretch',
     )
-    with st.form("form_trocar_senha", clear_on_submit=True):
-        alvo = st.selectbox("Usuário", list(_usuarios.keys()))
-        nova = st.text_input(f"Nova senha (mín. {MIN_PASSWORD_LEN} caracteres)", type="password")
-        nova2 = st.text_input("Repita a nova senha", type="password")
-        if st.form_submit_button("Trocar senha"):
-            if nova != nova2:
-                st.error("As senhas não coincidem.")
-            else:
-                try:
-                    change_password(alvo, nova)
-                    st.success(f"Senha de `{alvo}` alterada. O usuário deve entrar com a nova senha no próximo acesso.")
-                except ValueError as e:
-                    st.error(str(e))
+    if users_in_secrets():
+        st.info(
+            "Os usuários deste app vêm dos secrets do Streamlit (armazenamento permanente). "
+            "Para criar um usuário ou trocar uma senha, gere o trecho abaixo e cole nos secrets "
+            "(Manage app > Settings > Secrets), substituindo a seção [users.<login>] correspondente."
+        )
+        with st.form("form_gerar_toml"):
+            g_user = st.text_input("Login")
+            g_nome = st.text_input("Nome")
+            g_role = st.selectbox("Perfil", list(ROLES))
+            g_pass = st.text_input(f"Senha (mín. {MIN_PASSWORD_LEN} caracteres)", type="password")
+            if st.form_submit_button("Gerar trecho para os secrets"):
+                if not g_user.strip() or len(g_pass) < MIN_PASSWORD_LEN:
+                    st.error(f"Informe o login e uma senha com pelo menos {MIN_PASSWORD_LEN} caracteres.")
+                else:
+                    st.code(secrets_toml_entry(g_user.strip(), g_pass, g_role, g_nome), language="toml")
+                    st.caption("O trecho contém apenas o hash da senha, não a senha. Depois de salvar os secrets, o app reinicia com a nova configuração.")
+    else:
+        st.caption("Usuários gravados em config/users.json. Em hospedagem com disco temporário (Streamlit Cloud), "
+                   "esse arquivo volta ao padrão a cada reinício; use os secrets (veja o README).")
+        with st.form("form_trocar_senha", clear_on_submit=True):
+            alvo = st.selectbox("Usuário", list(_usuarios.keys()))
+            nova = st.text_input(f"Nova senha (mín. {MIN_PASSWORD_LEN} caracteres)", type="password")
+            nova2 = st.text_input("Repita a nova senha", type="password")
+            if st.form_submit_button("Trocar senha"):
+                if nova != nova2:
+                    st.error("As senhas não coincidem.")
+                else:
+                    try:
+                        change_password(alvo, nova)
+                        st.success(f"Senha de `{alvo}` alterada. O usuário deve entrar com a nova senha no próximo acesso.")
+                    except ValueError as e:
+                        st.error(str(e))
 
 
 # --------------------------------------------------------------- PREVER
