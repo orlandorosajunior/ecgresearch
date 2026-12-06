@@ -111,23 +111,26 @@ def load_users(path: str = USERS_PATH_DEFAULT) -> dict:
             return do_secrets
     conteudo = ""
     if os.path.exists(path):
-        with open(path, "r", encoding="utf-8-sig") as f:
+        with open(path, "r", encoding="utf-8-sig", errors="replace") as f:
             conteudo = f.read()
-    if not conteudo.strip():
-        # arquivo ausente OU vazio (ex.: placeholder versionado no git):
-        # não há nenhum usuário a proteger, então cria o padrão.
-        users = _default_users()
-        save_users(users, path)
-        return users
-    try:
-        return json.loads(conteudo)
-    except json.JSONDecodeError as e:
-        # Não sobrescreve: um arquivo corrompido pode ter usuários reais, e
-        # recriar o padrão silenciosamente reabriria o acesso com senha conhecida.
-        raise RuntimeError(
-            f"O arquivo de usuários '{path}' não é um JSON válido ({e}). "
-            "Corrija ou apague o arquivo para que o padrão seja recriado."
-        ) from None
+    # remove bytes nulos / caracteres de controle que alguns editores e zips deixam
+    limpo = "".join(ch for ch in conteudo if ch >= " " or ch in "\n\r\t").strip().lstrip("\ufeff")
+    if limpo:
+        try:
+            return json.loads(limpo)
+        except json.JSONDecodeError as e:
+            if '"hash"' in limpo:
+                # Pode conter usuários reais: não sobrescreve (recriar o padrão
+                # reabriria o acesso com senha conhecida).
+                raise RuntimeError(
+                    f"O arquivo de usuários '{path}' não é um JSON válido ({e}). "
+                    "Corrija ou apague o arquivo para que o padrão seja recriado."
+                ) from None
+            # Lixo sem nenhum usuário dentro: nada a proteger, trata como vazio.
+    # arquivo ausente, vazio ou só com lixo: cria o padrão
+    users = _default_users()
+    save_users(users, path)
+    return users
 
 
 def save_users(users: dict, path: str = USERS_PATH_DEFAULT):
