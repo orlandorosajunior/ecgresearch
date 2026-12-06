@@ -773,9 +773,6 @@ with tab_predict:
             record_id = ""
             st.caption(" Usando o traçado extraído do PDF acima para as features de sinal.")
 
-        ajuste_limiar = st.slider(
-            "Sensibilidade do alerta (1,0 = limiares calibrados na validação cruzada; menor = alerta mais cedo)",
-            0.3, 1.5, 1.0, 0.05)
 
         # Escolha do modelo a usar nesta análise:
         #  - com laudo (carregado do PDF ou confirmado manualmente) -> modelo completo;
@@ -943,7 +940,7 @@ with tab_predict:
                 lim = metricas_ativas.get(label, {}).get("limiar")
                 if lim is None or lim != lim:
                     lim, sem_limiar = LIMIAR_PADRAO, True
-                lim = float(np.clip(lim * ajuste_limiar, LIMIAR_MIN, 0.95))
+                lim = float(np.clip(lim, LIMIAR_MIN, 0.95))
                 nivel = "alta" if proba >= lim else ("média" if proba >= 0.5 * lim else "baixa")
                 linhas.append({"Categoria": label, "Probabilidade": float(proba), "Limiar da categoria": lim, "Nível": nivel})
             tabela = pd.DataFrame(linhas)

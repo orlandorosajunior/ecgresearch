@@ -369,7 +369,7 @@ no texto, citações, referências faltando) são edição de texto do
 
 - No treinamento, cada categoria recebe um **limiar próprio**, escolhido nas previsões fora-da-amostra da validação cruzada (maximiza o F1, limitado a 0,05–0,90) e salvo com o modelo (`limiar` nas métricas).
 - Na análise, **todas as categorias** aparecem com a probabilidade e um nível: **alta** (≥ limiar da categoria), **média** (≥ metade do limiar) ou **baixa**. O texto de orientação é exibido para alta/média.
-- O controle "Sensibilidade do alerta" multiplica os limiares (1,0 = calibrados; menor = alerta mais cedo).
+- Não há controle manual de sensibilidade: os limiares calibrados no treinamento são os únicos usados.
 - Modelos treinados antes desta versão não têm limiar salvo: usa-se 0,30 (aviso na tela). Retreine para calibrar.
 - Limitação: com poucos positivos, o limiar é instável; probabilidades do RF não são calibradas, por isso o nível é relativo à categoria.
 
