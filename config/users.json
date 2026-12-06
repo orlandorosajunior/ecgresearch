@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 {
   "admin": {
     "nome": "Administrador",
@@ -11,4 +12,19 @@
     "hash": "14d67bf6b45763aadf9f5a0ce7271b8aeeba65229f4c9a9658200402025fb76b",
     "salt": "963e98044072226d1935d5b18552da3e"
   }
+=======
+{
+  "admin": {
+    "nome": "Administrador",
+    "role": "treinador",
+    "hash": "470fb6b48baa4d9a645b9e346867752aec7f240b0eac563ecc796275545b45ca",
+    "salt": "ce939eb64d266f916a1c1755da409de3"
+  },
+  "usuario": {
+    "nome": "Usuário",
+    "role": "usuario",
+    "hash": "14d67bf6b45763aadf9f5a0ce7271b8aeeba65229f4c9a9658200402025fb76b",
+    "salt": "963e98044072226d1935d5b18552da3e"
+  }
+>>>>>>> 9c91349dbb763492c32555d540442d6ea644cf66
 }

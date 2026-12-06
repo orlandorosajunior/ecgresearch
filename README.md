@@ -26,7 +26,7 @@ Python:
   o Poppler não está no PATH do Windows. Duas soluções:
   1. **Mais rápida**: você já tem uma cópia do Poppler dentro do zip do
      extrator original (`extratorDadosDataset/poppler/Library/bin`).
-     Abra o app, vá na barra lateral "⚙️ Configuração" e cole o caminho
+     Abra o app, vá na barra lateral "Configuração" e cole o caminho
      completo dessa pasta `bin` no campo "Caminho do Poppler" — não
      precisa mexer no PATH do sistema nem reinstalar nada.
   2. Ou instale o Poppler para Windows e adicione a pasta `bin` dele ao
@@ -127,7 +127,7 @@ lista de features salva no histórico (veja abaixo).
 
 ### 2. Adicionar novos exames ao dataset via PDF
 
-Dentro da aba "Treinar modelo", o expansor "➕ Adicionar novo exame ao
+Dentro da aba "Treinar modelo", o expansor "Adicionar novo exame ao
 dataset a partir de um PDF" faz duas coisas com o PDF que você subir:
 
 - **Extrai os campos clínicos** (mesmo motor descrito abaixo).
@@ -173,7 +173,7 @@ Cada treinamento é salvo em disco (`models/run_<timestamp>/`) via
 features foram usados, lista completa de colunas de features, e as
 métricas por categoria. A aba "Treinar modelo" mostra uma tabela com o
 histórico de todos os treinamentos e permite carregar qualquer um deles
-de volta (botão "📂 Carregar este modelo") sem precisar retreinar.
+de volta (botão "Carregar este modelo") sem precisar retreinar.
 
 ### 5. Evidência visual do traçado junto com cada sugestão
 
@@ -289,7 +289,7 @@ banca ou avaliador pegaria — os que dependiam de rodar o modelo de novo
 - **Ablação laudo completo × só sinal.** A justificativa do projeto é
   dar apoio quando falta um especialista, mas o modelo treina sobre um
   laudo estruturado que o especialista já produziu — uma contradição
-  real apontada na revisão. Um botão novo ("🧪 Rodar ablação (A × B)")
+  real apontada na revisão. Um botão novo ("Rodar ablação (A × B)")
   treina duas configurações de controle lado a lado: **(A)** todos os
   grupos de features (com laudo) e **(B)** somente os grupos vindos do
   sinal bruto (`signal_stats`/`signal_hrv`/`signal_delineation`), sem
@@ -378,3 +378,6 @@ Na aba de treinamento, seção "Histórico", é possível selecionar um ou mais 
 
 ## Barra de progresso do treinamento
 Ao treinar (e na ablação), a aba mostra uma barra com a etapa atual (extração de features do sinal, treino/validação do modelo principal, modelo sem laudo, salvamento), o contador de exames/categorias e uma estimativa de tempo restante. A porcentagem é ponderada pelo custo típico de cada etapa (a extração do sinal é a mais lenta), então é uma aproximação, não um cronômetro exato.
+
+## Trocar senhas (tela do treinador)
+Na aba própria "Usuários e senhas" (separada do treinamento, visível só ao treinador), o treinador vê a lista de usuários e perfis e pode trocar a senha de qualquer um (mínimo de 6 caracteres, com confirmação). Nome e perfil são mantidos; só o hash/salt mudam em `config/users.json`. Pela linha de comando, `python manage_users.py passwd <usuario>` continua valendo.

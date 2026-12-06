@@ -99,6 +99,22 @@ def add_or_update_user(username: str, password: str, role: str, nome: str = "", 
     save_users(users, path)
 
 
+MIN_PASSWORD_LEN = 6
+
+
+def change_password(username: str, new_password: str, path: str = USERS_PATH_DEFAULT):
+    """Troca a senha de um usuário EXISTENTE, mantendo nome e perfil.
+    Levanta ValueError se o usuário não existir ou a senha for curta."""
+    if len(new_password or "") < MIN_PASSWORD_LEN:
+        raise ValueError(f"A senha deve ter pelo menos {MIN_PASSWORD_LEN} caracteres.")
+    users = load_users(path)
+    if username not in users:
+        raise ValueError(f"Usuário inexistente: {username!r}.")
+    digest, salt = _hash_password(new_password)
+    users[username]["hash"], users[username]["salt"] = digest, salt
+    save_users(users, path)
+
+
 def remove_user(username: str, path: str = USERS_PATH_DEFAULT):
     users = load_users(path)
     if username in users:

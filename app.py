@@ -18,7 +18,7 @@ from src.model import train_multilabel, predict_multilabel
 from src.orientations import get_orientation, DISCLAIMER
 from src import model_registry, dataset_manager
 from src.categorize import categorize_diagnosis
-from src.auth import authenticate
+from src.auth import authenticate, change_password, list_users, MIN_PASSWORD_LEN
 from src.data_quality import find_possible_duplicate_animals
 from src.validation import comparar_laudo_vs_sinal
 
@@ -43,7 +43,7 @@ if "auth_user" not in st.session_state:
     st.session_state.auth_nome = None
 
 if st.session_state.auth_user is None:
-    st.title("🐾 ECG Vet Advisor — Login")
+    st.title("ECG Vet Advisor — Login")
     st.caption(
         "Acesso restrito. Peça suas credenciais ao administrador do sistema "
         "(perfil **treinador**, com acesso ao treinamento, ou **usuario**, "
@@ -69,7 +69,7 @@ is_treinador = st.session_state.auth_role == "treinador"
 with st.sidebar:
     st.caption(f"Versão do código: 2026-12-01 (barra de progresso) — {os.path.dirname(os.path.abspath(__file__))}")
     st.caption(
-        f"👤 **{st.session_state.auth_nome}** "
+        f"**{st.session_state.auth_nome}** "
         f"({'treinador' if is_treinador else 'usuário'})"
     )
     if st.button("Sair"):
@@ -78,7 +78,7 @@ with st.sidebar:
         st.session_state.trained = False
         st.rerun()
 
-st.title("🐾 ECG Vet Advisor — Apoio à decisão em ECG veterinário")
+st.title("ECG Vet Advisor — Apoio à decisão em ECG veterinário")
 st.caption(
     "Sugestão de orientações clínicas com base em medidas de ECG de cães e "
     "gatos. Ferramenta de apoio — não substitui avaliação especializada."
@@ -103,10 +103,11 @@ if not is_treinador and not st.session_state.trained:
         _activate_signal_companion(MODELS_DIR_DEFAULT, latest["run_id"])
 
 if is_treinador:
-    tab_train, tab_predict, tab_about = st.tabs(["📊 Treinar modelo", "🔎 Analisar novo exame", "ℹ️ Sobre"])
+    tab_train, tab_predict, tab_users, tab_about = st.tabs(
+        ["Treinar modelo", "Analisar novo exame", "Usuários e senhas", "Sobre"])
 else:
-    tab_train = None
-    tab_predict, tab_about = st.tabs(["🔎 Analisar novo exame", "ℹ️ Sobre"])
+    tab_train = tab_users = None
+    tab_predict, tab_about = st.tabs(["Analisar novo exame", "Sobre"])
 
 poppler_path = r".\poppler\Library\bin"
 
@@ -122,7 +123,7 @@ def _run_waveform_extraction(tmp_path):
         if "poppler" in str(e).lower() or "PDFInfoNotInstalledError" in type(e).__name__:
             st.error(
                 "Poppler não encontrado. Instale o Poppler para Windows e informe "
-                "o caminho da pasta `bin` no campo '⚙️ Configuração' na barra "
+                "o caminho da pasta `bin` no campo 'Configuração' na barra "
                 "lateral (ex: `poppler\\Library\\bin` dentro do zip do extrator "
                 "original), ou adicione essa pasta à variável de ambiente PATH "
                 "do Windows e reinicie o terminal."
@@ -148,7 +149,7 @@ if is_treinador:
         st.error(f"Pasta não encontrada: {dataset_dir}")
     else:
         # ---------------------------------------------------- ADICIONAR PDF
-        with st.expander("➕ Adicionar novo exame ao dataset a partir de um PDF"):
+        with st.expander("Adicionar novo exame ao dataset a partir de um PDF"):
             st.caption(
                 "Extrai os campos clínicos E o traçado do ECG (convertido para "
                 ".npy, do mesmo jeito que gerou o dataset original) a partir de "
@@ -213,7 +214,7 @@ if is_treinador:
                     value=categoria_sugerida,
                 )
 
-                if st.button("💾 Adicionar este exame ao dataset", type="primary"):
+                if st.button("Adicionar este exame ao dataset", type="primary"):
                     clinical_fields = {
                         "especie": a_especie, "sexo": a_sexo,
                         "peso_kg": a_peso, "idade": f"{a_idade} anos", "idade_anos": a_idade,
@@ -425,7 +426,7 @@ if is_treinador:
                 "métricas instáveis — trate-as com cautela, não como desempenho garantido."
             )
 
-        if st.button("🚀 Treinar modelo", type="primary", disabled=not selected_groups):
+        if st.button("Treinar modelo", type="primary", disabled=not selected_groups):
             models, metrics, imputer, X, run_id = _treinar(selected_groups)
 
             st.session_state.trained = True
@@ -467,7 +468,7 @@ if is_treinador:
             "triagem sem especialista para esse rótulo; se não tiver, o "
             "enquadramento do sistema precisa mudar (ex: apoio ao próprio laudista)."
         )
-        if st.button("🧪 Rodar ablação (A × B)"):
+        if st.button("Rodar ablação (A × B)"):
             grupos_sinal = [g for g in ("signal_stats", "signal_hrv", "signal_delineation") if g in FEATURE_GROUPS]
             if not grupos_sinal:
                 st.error("Nenhum grupo de sinal disponível para a ablação.")
@@ -498,7 +499,7 @@ if is_treinador:
             "exame sem um especialista por perto. A comparação é feita grandeza a "
             "grandeza, não substitui a ablação acima (que testa a CATEGORIA final)."
         )
-        if st.button("📏 Rodar comparação laudo × sinal"):
+        if st.button("Rodar comparação laudo × sinal"):
             with st.spinner("Extraindo HRV e delineação de cada exame para comparar com o laudo..."):
                 tabela_longa, tabela_resumo = comparar_laudo_vs_sinal(df, dataset_dir)
             st.session_state["validacao_tabela_resumo"] = tabela_resumo
@@ -537,7 +538,7 @@ if is_treinador:
             )
             options = {f'{r["label"]} — {r["timestamp"][:16].replace("T", " ")}': r["run_id"] for r in runs}
             chosen_label = st.selectbox("Carregar um treinamento salvo (sem retreinar)", list(options.keys()))
-            if st.button("📂 Carregar este modelo"):
+            if st.button("Carregar este modelo"):
                 run_id = options[chosen_label]
                 models, imputer, meta = model_registry.load_run(models_dir, run_id)
                 st.session_state.trained = True
@@ -554,7 +555,7 @@ if is_treinador:
             st.markdown("**Excluir treinamentos antigos**")
             to_delete = st.multiselect("Treinamentos a excluir (ação permanente)", list(options.keys()), key="runs_to_delete")
             confirma = st.checkbox("Confirmo que quero excluir os treinamentos selecionados", key="confirma_exclusao")
-            if st.button("🗑️ Excluir selecionados", disabled=not (to_delete and confirma)):
+            if st.button("Excluir selecionados", disabled=not (to_delete and confirma)):
                 ids = [options[k] for k in to_delete]
                 for rid in ids:
                     model_registry.delete_run(models_dir, rid)
@@ -566,6 +567,31 @@ if is_treinador:
                 st.session_state.pop("confirma_exclusao", None)
                 st.success(f"{len(ids)} treinamento(s) excluído(s).")
                 st.rerun()
+
+# ---------------------------------------------------------------- USUÁRIOS
+if is_treinador:
+  with tab_users:
+    # ---------------------------------------------------- USUÁRIOS
+    st.subheader("Usuários e senhas")
+    _usuarios = list_users()
+    st.dataframe(
+        pd.DataFrame([{"Usuário": u, "Nome": v["nome"], "Perfil": v["role"]} for u, v in _usuarios.items()]),
+        hide_index=True, width='stretch',
+    )
+    with st.form("form_trocar_senha", clear_on_submit=True):
+        alvo = st.selectbox("Usuário", list(_usuarios.keys()))
+        nova = st.text_input(f"Nova senha (mín. {MIN_PASSWORD_LEN} caracteres)", type="password")
+        nova2 = st.text_input("Repita a nova senha", type="password")
+        if st.form_submit_button("Trocar senha"):
+            if nova != nova2:
+                st.error("As senhas não coincidem.")
+            else:
+                try:
+                    change_password(alvo, nova)
+                    st.success(f"Senha de `{alvo}` alterada. O usuário deve entrar com a nova senha no próximo acesso.")
+                except ValueError as e:
+                    st.error(str(e))
+
 
 # --------------------------------------------------------------- PREVER
 with tab_predict:
@@ -605,10 +631,10 @@ with tab_predict:
         if _model_needs_signal and not extract_signal_cb:
             st.caption(" O modelo ativo usa features de sinal — sem extrair o traçado, essas colunas ficarão vazias (imputadas) na previsão.")
         elif not _model_needs_signal and extract_signal_cb:
-            st.caption("ℹ O modelo ativo não usa features de sinal — extrair o traçado aqui não vai mudar a previsão, mas fica salvo caso você troque de modelo.")
+            st.caption("O modelo ativo não usa features de sinal — extrair o traçado aqui não vai mudar a previsão, mas fica salvo caso você troque de modelo.")
 
         uploaded_pdf = st.file_uploader("PDF do laudo do novo exame", type=["pdf"])
-        process_clicked = st.button("📄 Processar PDF", disabled=uploaded_pdf is None)
+        process_clicked = st.button("Processar PDF", disabled=uploaded_pdf is None)
 
         if process_clicked and uploaded_pdf is not None:
             tmp_path = _save_upload_to_tmp(uploaded_pdf)
@@ -636,7 +662,7 @@ with tab_predict:
             else:
                 st.session_state.pop("last_pdf_text", None)
                 st.warning(
-                    "⚠️ Você optou por **não** coletar os campos do laudo (texto) deste PDF. "
+                    "Você optou por **não** coletar os campos do laudo (texto) deste PDF. "
                     "Os campos clínicos abaixo **não** foram atualizados a partir dele — "
                     "revise-os manualmente e marque a confirmação abaixo antes de pedir uma sugestão, "
                     "caso contrário a análise será bloqueada."
@@ -661,7 +687,7 @@ with tab_predict:
 
         if not _model_needs_laudo:
             st.info(
-                "ℹ️ O modelo ativo foi treinado **só com grupos de sinal** — não usa "
+                "O modelo ativo foi treinado **só com grupos de sinal** — não usa "
                 "nenhum campo do laudo estruturado. Este é o cenário de triagem sem "
                 "especialista: o formulário clínico abaixo fica **recolhido e é "
                 "ignorado** na previsão; o laudo aqui é a saída do sistema, não a "
@@ -691,7 +717,7 @@ with tab_predict:
 
             laudo_carregado = st.session_state.get("pred_laudo_loaded_for") is not None
             if laudo_carregado:
-                st.caption(f"✅ Dados clínicos carregados do laudo: `{st.session_state['pred_laudo_loaded_for']}`.")
+                st.caption(f"Dados clínicos carregados do laudo: `{st.session_state['pred_laudo_loaded_for']}`.")
             manual_confirmado = st.checkbox(
                 "Confirmo que preenchi/revisei manualmente os dados clínicos acima para **este** paciente",
                 key="pred_manual_confirmado",
@@ -724,7 +750,7 @@ with tab_predict:
         if modo_sinal and _model_needs_laudo and not tem_companion:
             laudo_ok = False
             st.error(
-                "🚫 Este treinamento foi feito com dados de laudo e não tem modelo "
+                "Este treinamento foi feito com dados de laudo e não tem modelo "
                 "'só sinal' acompanhante (foi treinado sem grupos de sinal, ou é um "
                 "treinamento antigo). Para analisar um exame sem laudo, retreine "
                 "marcando ao menos um grupo de sinal junto com os do laudo."
@@ -733,7 +759,7 @@ with tab_predict:
             laudo_ok = True
             if modo_sinal and _model_needs_laudo:
                 st.info(
-                    "🩺 **Modo sem laudo:** as medidas do laudo (FC, QRS, PR, QT, eixos) serão "
+                    "**Modo sem laudo:** as medidas do laudo (FC, QRS, PR, QT, eixos) serão "
                     "estimadas a partir do traçado e o diagnóstico sugerido a partir delas e "
                     "do sinal (modelo de duas etapas, treinado com os laudos). Preencha "
                     "espécie, sexo, peso e idade no formulário. Se tiver o laudo, "
