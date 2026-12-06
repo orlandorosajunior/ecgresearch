@@ -399,3 +399,9 @@ salt = "..."
 3. Salve. O app reinicia com os usuários novos. Os secrets guardam só o hash, não a senha.
 
 Para trocar uma senha nesse modo, gere um trecho novo e substitua a seção do usuário. Garanta que ao menos um usuário tenha perfil "treinador", senão ninguém acessa o treinamento. Atenção: os modelos treinados também ficam no disco temporário; no Streamlit Cloud, treine localmente e inclua a pasta `models/` no repositório se quiser que persistam.
+
+## Implantação no Streamlit Cloud
+- `requirements.txt` usa `opencv-python-headless` (a versão comum exige a biblioteca gráfica `libGL`, ausente no servidor).
+- `packages.txt` instala `poppler-utils` (leitura de PDF) e `tesseract-ocr` (OCR do cabeçalho). Deve ficar na raiz do repositório, ao lado do `app.py`.
+- O caminho `poppler\Library\bin` só é usado no Windows, e só se a pasta existir; em Linux vale o Poppler do sistema.
+- Modelos salvos em `models/` com outra versão do scikit-learn geram avisos de "InconsistentVersionWarning". Para evitar, treine com a mesma versão do servidor ou fixe a versão no `requirements.txt` (por exemplo `scikit-learn==1.9.1`).

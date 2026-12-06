@@ -54,7 +54,12 @@ if st.session_state.auth_user is None:
         login_pass = st.text_input("Senha", type="password")
         login_submitted = st.form_submit_button("Entrar")
     if login_submitted:
-        result = authenticate(login_user, login_pass)
+        try:
+            result = authenticate(login_user, login_pass)
+        except RuntimeError as e:
+            # st.error mostra o texto; uma exceção não tratada é censurada no Streamlit Cloud
+            st.error(str(e))
+            st.stop()
         if result:
             st.session_state.auth_user = result["username"]
             st.session_state.auth_role = result["role"]
@@ -109,7 +114,9 @@ else:
     tab_train = tab_users = None
     tab_predict, tab_about = st.tabs(["Analisar novo exame", "Sobre"])
 
-poppler_path = r".\poppler\Library\bin"
+# Windows local: usa o Poppler empacotado na pasta do projeto. Em Linux
+# (Streamlit Cloud), o poppler-utils do sistema (packages.txt) fica no PATH.
+poppler_path = r".\poppler\Library\bin" if (os.name == "nt" and os.path.isdir(r".\poppler\Library\bin")) else None
 
 
 def _run_waveform_extraction(tmp_path):
