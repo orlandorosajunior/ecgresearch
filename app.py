@@ -670,6 +670,9 @@ with tab_predict:
             # laudo real — evita que a suspeita de dados carregados sobreviva
             # de um exame anterior quando o usuário desmarca a coleta do laudo.
             st.session_state["pred_laudo_loaded_for"] = None
+            # A confirmação manual valia para o paciente ANTERIOR: não pode
+            # sobreviver a um novo PDF (senão dados velhos seriam usados).
+            st.session_state["pred_manual_confirmado"] = False
 
             if extract_laudo:
                 from src.pdf_extractor import parse_laudo_pdf
@@ -688,11 +691,15 @@ with tab_predict:
                     st.text(raw_text[:4000] if raw_text else "(nenhum texto extraído)")
             else:
                 st.session_state.pop("last_pdf_text", None)
+                # Limpa o formulário: valores de um exame anterior não podem
+                # ficar na tela como se fossem deste paciente.
+                for k, v in defaults.items():
+                    st.session_state[f"form_{k}"] = v
                 st.warning(
                     "Você optou por **não** coletar os campos do laudo (texto) deste PDF. "
-                    "Os campos clínicos abaixo **não** foram atualizados a partir dele — "
-                    "revise-os manualmente e marque a confirmação abaixo antes de pedir uma sugestão, "
-                    "caso contrário a análise será bloqueada."
+                    "Os campos do laudo foram limpos e serão **ignorados**: a análise usará "
+                    "só o traçado do ECG (modo sem laudo). Para usar o laudo, preencha-o e "
+                    "marque a confirmação no formulário."
                 )
 
             if extract_signal_cb:
@@ -720,8 +727,11 @@ with tab_predict:
                 "ignorado** na previsão; o laudo aqui é a saída do sistema, não a "
                 "entrada."
             )
-        with st.expander("Dados do novo exame (laudo estruturado)", expanded=_model_needs_laudo):
-            st.caption("Revise os campos — pré-preenchidos pelo PDF quando reconhecidos, mas continuam editáveis.")
+        _form_em_uso = (st.session_state.get("pred_laudo_loaded_for") is not None
+                        or bool(st.session_state.get("pred_manual_confirmado")))
+        with st.expander("Dados do novo exame (laudo estruturado)", expanded=_model_needs_laudo and _form_em_uso):
+            st.caption("Estes campos só são usados se o laudo foi carregado do PDF ou se você confirmar o "
+                       "preenchimento manual abaixo. Caso contrário, são ignorados.")
             c1, c2, c3 = st.columns(3)
             with c1:
                 especie = st.selectbox("Espécie", ["Cão", "Gato"], key="form_especie")
@@ -788,9 +798,9 @@ with tab_predict:
                 st.info(
                     "**Modo sem laudo:** as medidas do laudo (FC, QRS, PR, QT, eixos) serão "
                     "estimadas a partir do traçado e o diagnóstico sugerido a partir delas e "
-                    "do sinal (modelo de duas etapas, treinado com os laudos). Preencha "
-                    "espécie, sexo, peso e idade no formulário. Se tiver o laudo, "
-                    "processe o PDF com a coleta de laudo marcada para usar o modelo completo."
+                    "do sinal (modelo de duas etapas, treinado com os laudos). Os campos do laudo "
+                    "são ignorados; informe abaixo, se souber, espécie, sexo, peso e idade. "
+                    "Se tiver o laudo, processe o PDF com a coleta de laudo marcada para usar o modelo completo."
                 )
         if modo_sinal and not has_pred_signal and not record_id:
             laudo_ok = False
