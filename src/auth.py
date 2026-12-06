@@ -1,0 +1,114 @@
+"""
+auth.py
+Controle de usuários simples, em arquivo local (sem banco de dados).
+
+Dois perfis:
+  - "treinador": acessa a aba de treinamento (adicionar exames ao dataset,
+    escolher features, treinar e carregar modelos salvos) E a aba de
+    análise de novo exame.
+  - "usuario": acessa SOMENTE a aba de análise de novo exame. O último
+    modelo treinado (mais recente em models/history.json) é carregado
+    automaticamente para ele — não precisa (e não consegue) treinar nada.
+
+As senhas nunca são guardadas em texto puro: salvamos hash + salt
+(PBKDF2-HMAC-SHA256). O arquivo de usuários é criado automaticamente na
+primeira execução com duas contas de exemplo (troque as senhas depois,
+veja manage_users.py).
+"""
+import json
+import os
+import hashlib
+import secrets
+
+USERS_PATH_DEFAULT = "config/users.json"
+ROLES = ("treinador", "usuario")
+
+_PBKDF2_ITERATIONS = 200_000
+
+
+def _hash_password(password: str, salt: str | None = None) -> tuple[str, str]:
+    if salt is None:
+        salt = secrets.token_hex(16)
+    digest = hashlib.pbkdf2_hmac(
+        "sha256", password.encode("utf-8"), salt.encode("utf-8"), _PBKDF2_ITERATIONS
+    ).hex()
+    return digest, salt
+
+
+def _verify_password(password: str, salt: str, expected_hash: str) -> bool:
+    digest, _ = _hash_password(password, salt)
+    return secrets.compare_digest(digest, expected_hash)
+
+
+def _default_users() -> dict:
+    admin_hash, admin_salt = _hash_password("admin123")
+    user_hash, user_salt = _hash_password("usuario123")
+    return {
+        "admin": {
+            "nome": "Administrador",
+            "role": "treinador",
+            "hash": admin_hash,
+            "salt": admin_salt,
+        },
+        "usuario": {
+            "nome": "Usuário",
+            "role": "usuario",
+            "hash": user_hash,
+            "salt": user_salt,
+        },
+    }
+
+
+def load_users(path: str = USERS_PATH_DEFAULT) -> dict:
+    """Carrega o arquivo de usuários, criando um padrão (com senhas de
+    exemplo — TROQUE-AS) se ainda não existir."""
+    if not os.path.exists(path):
+        users = _default_users()
+        save_users(users, path)
+        return users
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save_users(users: dict, path: str = USERS_PATH_DEFAULT):
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(users, f, ensure_ascii=False, indent=2)
+
+
+def authenticate(username: str, password: str, path: str = USERS_PATH_DEFAULT):
+    """Retorna {"username", "nome", "role"} se as credenciais forem
+    válidas, ou None caso contrário."""
+    if not username or not password:
+        return None
+    users = load_users(path)
+    user = users.get(username)
+    if not user:
+        return None
+    if not _verify_password(password, user["salt"], user["hash"]):
+        return None
+    return {"username": username, "nome": user.get("nome", username), "role": user["role"]}
+
+
+def add_or_update_user(username: str, password: str, role: str, nome: str = "", path: str = USERS_PATH_DEFAULT):
+    if role not in ROLES:
+        raise ValueError(f"Perfil inválido: {role!r}. Use um de {ROLES}.")
+    users = load_users(path)
+    digest, salt = _hash_password(password)
+    users[username] = {"nome": nome or username, "role": role, "hash": digest, "salt": salt}
+    save_users(users, path)
+
+
+def remove_user(username: str, path: str = USERS_PATH_DEFAULT):
+    users = load_users(path)
+    if username in users:
+        del users[username]
+        save_users(users, path)
+        return True
+    return False
+
+
+def list_users(path: str = USERS_PATH_DEFAULT) -> dict:
+    """Retorna {username: {"nome", "role"}} — nunca inclui hash/salt."""
+    users = load_users(path)
+    return {u: {"nome": v.get("nome", u), "role": v["role"]} for u, v in users.items()}

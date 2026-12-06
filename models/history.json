@@ -1,0 +1,590 @@
+[
+  {
+    "run_id": "20261201_011225",
+    "timestamp": "2026-12-01T01:12:27",
+    "label": "Treinamento 20261201_011225",
+    "dataset_size": 253,
+    "feature_groups": [
+      "clinical_numeric",
+      "text_st_t",
+      "signal_stats",
+      "signal_hrv",
+      "signal_delineation"
+    ],
+    "feature_cols": [
+      "peso_kg_num",
+      "idade_anos",
+      "duracao_p_ms_num",
+      "intervalo_pr_ms_num",
+      "duracao_qrs_ms_num",
+      "intervalo_qt_ms_num",
+      "amp_p_mv_num",
+      "amp_q_mv_num",
+      "amp_r_mv_num",
+      "amp_s_mv_num",
+      "fc_min_bpm_num",
+      "fc_media_bpm_num",
+      "fc_max_bpm_num",
+      "eixo_p_num",
+      "eixo_qrs_num",
+      "especie_cao",
+      "sexo_femea",
+      "segmento_st_infra",
+      "segmento_st_supra",
+      "segmento_st_negativa",
+      "segmento_st_positiva",
+      "segmento_st_assimétrica",
+      "segmento_st_isquemi",
+      "segmento_st_achatad",
+      "onda_t_infra",
+      "onda_t_supra",
+      "onda_t_negativa",
+      "onda_t_positiva",
+      "onda_t_assimétrica",
+      "onda_t_isquemi",
+      "onda_t_achatad",
+      "sig_D1_mean",
+      "sig_D1_std",
+      "sig_D2_mean",
+      "sig_D2_std",
+      "sig_D3_mean",
+      "sig_D3_std",
+      "sig_aVR_mean",
+      "sig_aVR_std",
+      "sig_aVL_mean",
+      "sig_aVL_std",
+      "sig_aVF_mean",
+      "sig_aVF_std",
+      "sig_V1_mean",
+      "sig_V1_std",
+      "sig_V2_mean",
+      "sig_V2_std",
+      "sig_V3_mean",
+      "sig_V3_std",
+      "sig_V4_mean",
+      "sig_V4_std",
+      "sig_V5_mean",
+      "sig_V5_std",
+      "sig_V6_mean",
+      "sig_V6_std",
+      "hrv_rr_mean",
+      "hrv_rr_std",
+      "hrv_n_peaks",
+      "delin_duracao_p_ms_mean",
+      "delin_duracao_p_ms_std",
+      "delin_intervalo_pr_ms_mean",
+      "delin_intervalo_pr_ms_std",
+      "delin_duracao_qrs_ms_mean",
+      "delin_duracao_qrs_ms_std",
+      "delin_intervalo_qt_ms_mean",
+      "delin_intervalo_qt_ms_std",
+      "delin_duracao_t_ms_mean",
+      "delin_duracao_t_ms_std",
+      "delin_n_batimentos"
+    ],
+    "n_features": 69,
+    "tier1_categorias": [
+      "arritmia_sinusal",
+      "marcapasso_migratorio",
+      "bloqueio_av",
+      "ritmo_sinusal_normal",
+      "desvio_eixo_esquerda"
+    ],
+    "tier2_categorias": [
+      "desvio_eixo_direita",
+      "parada_sinusal",
+      "marcapasso"
+    ],
+    "metrics": {
+      "arritmia_sinusal": {
+        "n_positivos": 237,
+        "precisao": 0.9556451612903226,
+        "sensibilidade": 1.0,
+        "especificidade": 0.3125,
+        "f1": 0.977319587628866,
+        "auc_pr": 0.9948045167626979,
+        "limiar": 0.5063357526020926,
+        "aviso": null,
+        "por_especie": {
+          "Cão": {
+            "n_exames": 235,
+            "n_positivos": 227,
+            "sensibilidade": 1.0,
+            "f1": 0.9826839826839827,
+            "aviso": null
+          },
+          "Gato": {
+            "n_exames": 18,
+            "n_positivos": 10,
+            "sensibilidade": 1.0,
+            "f1": 0.8695652173913043,
+            "aviso": null
+          }
+        }
+      },
+      "marcapasso_migratorio": {
+        "n_positivos": 58,
+        "precisao": 0.47058823529411764,
+        "sensibilidade": 0.13793103448275862,
+        "especificidade": 0.9538461538461539,
+        "f1": 0.21333333333333335,
+        "auc_pr": 0.37179195381645413,
+        "limiar": 0.2963000852031194,
+        "aviso": null,
+        "por_especie": {
+          "Cão": {
+            "n_exames": 235,
+            "n_positivos": 58,
+            "sensibilidade": 0.13793103448275862,
+            "f1": 0.21333333333333335,
+            "aviso": null
+          },
+          "Gato": {
+            "n_exames": 18,
+            "n_positivos": 0,
+            "sensibilidade": NaN,
+            "f1": NaN,
+            "aviso": "dados insuficientes para métrica por espécie"
+          }
+        }
+      },
+      "bloqueio_av": {
+        "n_positivos": 13,
+        "precisao": 1.0,
+        "sensibilidade": 0.15384615384615385,
+        "especificidade": 1.0,
+        "f1": 0.26666666666666666,
+        "auc_pr": 0.9185075608152529,
+        "limiar": 0.23301468202306125,
+        "aviso": null,
+        "por_especie": {
+          "Cão": {
+            "n_exames": 235,
+            "n_positivos": 13,
+            "sensibilidade": 0.15384615384615385,
+            "f1": 0.26666666666666666,
+            "aviso": null
+          },
+          "Gato": {
+            "n_exames": 18,
+            "n_positivos": 0,
+            "sensibilidade": NaN,
+            "f1": NaN,
+            "aviso": "dados insuficientes para métrica por espécie"
+          }
+        }
+      },
+      "ritmo_sinusal_normal": {
+        "n_positivos": 12,
+        "precisao": 1.0,
+        "sensibilidade": 0.3333333333333333,
+        "especificidade": 1.0,
+        "f1": 0.5,
+        "auc_pr": 0.5929746887318252,
+        "limiar": 0.33344095641885135,
+        "aviso": null,
+        "por_especie": {
+          "Cão": {
+            "n_exames": 235,
+            "n_positivos": 4,
+            "sensibilidade": 0.0,
+            "f1": 0.0,
+            "aviso": null
+          },
+          "Gato": {
+            "n_exames": 18,
+            "n_positivos": 8,
+            "sensibilidade": 0.5,
+            "f1": 0.6666666666666666,
+            "aviso": null
+          }
+        }
+      },
+      "desvio_eixo_esquerda": {
+        "n_positivos": 12,
+        "precisao": 1.0,
+        "sensibilidade": 0.16666666666666666,
+        "especificidade": 1.0,
+        "f1": 0.2857142857142857,
+        "auc_pr": 0.7533792596292597,
+        "limiar": 0.15397987478968295,
+        "aviso": null,
+        "por_especie": {
+          "Cão": {
+            "n_exames": 235,
+            "n_positivos": 11,
+            "sensibilidade": 0.18181818181818182,
+            "f1": 0.3076923076923077,
+            "aviso": null
+          },
+          "Gato": {
+            "n_exames": 18,
+            "n_positivos": 1,
+            "sensibilidade": 0.0,
+            "f1": 0.0,
+            "aviso": null
+          }
+        }
+      },
+      "achado_pouco_frequente": {
+        "n_positivos": 11,
+        "precisao": 1.0,
+        "sensibilidade": 0.18181818181818182,
+        "especificidade": 1.0,
+        "f1": 0.3076923076923077,
+        "auc_pr": 0.3684845814586603,
+        "limiar": 0.2705100793446312,
+        "aviso": null,
+        "por_especie": {
+          "Cão": {
+            "n_exames": 235,
+            "n_positivos": 11,
+            "sensibilidade": 0.18181818181818182,
+            "f1": 0.3076923076923077,
+            "aviso": null
+          },
+          "Gato": {
+            "n_exames": 18,
+            "n_positivos": 0,
+            "sensibilidade": NaN,
+            "f1": NaN,
+            "aviso": "dados insuficientes para métrica por espécie"
+          }
+        }
+      },
+      "__macro_f1__": {
+        "n_positivos": NaN,
+        "precisao": NaN,
+        "sensibilidade": NaN,
+        "especificidade": NaN,
+        "f1": 0.4251210301725766,
+        "auc_pr": NaN,
+        "aviso": "macro-F1 — média do F1 entre os rótulos com validação cruzada (não é um rótulo real)"
+      }
+    },
+    "signal_companion": {
+      "feature_groups": [
+        "signal_stats",
+        "signal_hrv",
+        "signal_delineation"
+      ],
+      "feature_cols": [
+        "peso_kg_num",
+        "idade_anos",
+        "especie_cao",
+        "sexo_femea",
+        "sig_D1_mean",
+        "sig_D1_std",
+        "sig_D2_mean",
+        "sig_D2_std",
+        "sig_D3_mean",
+        "sig_D3_std",
+        "sig_aVR_mean",
+        "sig_aVR_std",
+        "sig_aVL_mean",
+        "sig_aVL_std",
+        "sig_aVF_mean",
+        "sig_aVF_std",
+        "sig_V1_mean",
+        "sig_V1_std",
+        "sig_V2_mean",
+        "sig_V2_std",
+        "sig_V3_mean",
+        "sig_V3_std",
+        "sig_V4_mean",
+        "sig_V4_std",
+        "sig_V5_mean",
+        "sig_V5_std",
+        "sig_V6_mean",
+        "sig_V6_std",
+        "hrv_rr_mean",
+        "hrv_rr_std",
+        "hrv_n_peaks",
+        "delin_duracao_p_ms_mean",
+        "delin_duracao_p_ms_std",
+        "delin_intervalo_pr_ms_mean",
+        "delin_intervalo_pr_ms_std",
+        "delin_duracao_qrs_ms_mean",
+        "delin_duracao_qrs_ms_std",
+        "delin_intervalo_qt_ms_mean",
+        "delin_intervalo_qt_ms_std",
+        "delin_duracao_t_ms_mean",
+        "delin_duracao_t_ms_std",
+        "delin_n_batimentos",
+        "fc_min_bpm_num",
+        "fc_media_bpm_num",
+        "fc_max_bpm_num",
+        "eixo_p_num",
+        "eixo_qrs_num",
+        "duracao_qrs_ms_num",
+        "intervalo_pr_ms_num",
+        "intervalo_qt_ms_num"
+      ],
+      "metrics": {
+        "arritmia_sinusal": {
+          "n_positivos": 237,
+          "precisao": 0.9442231075697212,
+          "sensibilidade": 1.0,
+          "especificidade": 0.125,
+          "f1": 0.9713114754098361,
+          "auc_pr": 0.9889784806218601,
+          "limiar": 0.6697281341366387,
+          "aviso": null,
+          "por_especie": {
+            "Cão": {
+              "n_exames": 235,
+              "n_positivos": 227,
+              "sensibilidade": 1.0,
+              "f1": 0.9826839826839827,
+              "aviso": null
+            },
+            "Gato": {
+              "n_exames": 18,
+              "n_positivos": 10,
+              "sensibilidade": 1.0,
+              "f1": 0.7692307692307693,
+              "aviso": null
+            }
+          }
+        },
+        "marcapasso_migratorio": {
+          "n_positivos": 58,
+          "precisao": 0.47058823529411764,
+          "sensibilidade": 0.13793103448275862,
+          "especificidade": 0.9538461538461539,
+          "f1": 0.21333333333333335,
+          "auc_pr": 0.36091937006635116,
+          "limiar": 0.33770247661621094,
+          "aviso": null,
+          "por_especie": {
+            "Cão": {
+              "n_exames": 235,
+              "n_positivos": 58,
+              "sensibilidade": 0.13793103448275862,
+              "f1": 0.21333333333333335,
+              "aviso": null
+            },
+            "Gato": {
+              "n_exames": 18,
+              "n_positivos": 0,
+              "sensibilidade": NaN,
+              "f1": NaN,
+              "aviso": "dados insuficientes para métrica por espécie"
+            }
+          }
+        },
+        "bloqueio_av": {
+          "n_positivos": 13,
+          "precisao": 0.0,
+          "sensibilidade": 0.0,
+          "especificidade": 1.0,
+          "f1": 0.0,
+          "auc_pr": 0.2542952222112441,
+          "limiar": 0.19124987448471914,
+          "aviso": null,
+          "por_especie": {
+            "Cão": {
+              "n_exames": 235,
+              "n_positivos": 13,
+              "sensibilidade": 0.0,
+              "f1": 0.0,
+              "aviso": null
+            },
+            "Gato": {
+              "n_exames": 18,
+              "n_positivos": 0,
+              "sensibilidade": NaN,
+              "f1": NaN,
+              "aviso": "dados insuficientes para métrica por espécie"
+            }
+          }
+        },
+        "ritmo_sinusal_normal": {
+          "n_positivos": 12,
+          "precisao": 1.0,
+          "sensibilidade": 0.16666666666666666,
+          "especificidade": 1.0,
+          "f1": 0.2857142857142857,
+          "auc_pr": 0.5620599635282146,
+          "limiar": 0.1739137203387778,
+          "aviso": null,
+          "por_especie": {
+            "Cão": {
+              "n_exames": 235,
+              "n_positivos": 4,
+              "sensibilidade": 0.0,
+              "f1": 0.0,
+              "aviso": null
+            },
+            "Gato": {
+              "n_exames": 18,
+              "n_positivos": 8,
+              "sensibilidade": 0.25,
+              "f1": 0.4,
+              "aviso": null
+            }
+          }
+        },
+        "desvio_eixo_esquerda": {
+          "n_positivos": 12,
+          "precisao": 1.0,
+          "sensibilidade": 0.16666666666666666,
+          "especificidade": 1.0,
+          "f1": 0.2857142857142857,
+          "auc_pr": 0.23736958822114226,
+          "limiar": 0.5568004212053509,
+          "aviso": null,
+          "por_especie": {
+            "Cão": {
+              "n_exames": 235,
+              "n_positivos": 11,
+              "sensibilidade": 0.18181818181818182,
+              "f1": 0.3076923076923077,
+              "aviso": null
+            },
+            "Gato": {
+              "n_exames": 18,
+              "n_positivos": 1,
+              "sensibilidade": 0.0,
+              "f1": 0.0,
+              "aviso": null
+            }
+          }
+        },
+        "achado_pouco_frequente": {
+          "n_positivos": 11,
+          "precisao": 1.0,
+          "sensibilidade": 0.18181818181818182,
+          "especificidade": 1.0,
+          "f1": 0.3076923076923077,
+          "auc_pr": 0.24885573318002202,
+          "limiar": 0.5380925352257881,
+          "aviso": null,
+          "por_especie": {
+            "Cão": {
+              "n_exames": 235,
+              "n_positivos": 11,
+              "sensibilidade": 0.18181818181818182,
+              "f1": 0.3076923076923077,
+              "aviso": null
+            },
+            "Gato": {
+              "n_exames": 18,
+              "n_positivos": 0,
+              "sensibilidade": NaN,
+              "f1": NaN,
+              "aviso": "dados insuficientes para métrica por espécie"
+            }
+          }
+        },
+        "__macro_f1__": {
+          "n_positivos": NaN,
+          "precisao": NaN,
+          "sensibilidade": NaN,
+          "especificidade": NaN,
+          "f1": 0.3439609479773414,
+          "auc_pr": NaN,
+          "aviso": "macro-F1 — média do F1 entre os rótulos com validação cruzada (não é um rótulo real)"
+        }
+      },
+      "stage1_feature_cols": [
+        "sig_D1_mean",
+        "sig_D1_std",
+        "sig_D2_mean",
+        "sig_D2_std",
+        "sig_D3_mean",
+        "sig_D3_std",
+        "sig_aVR_mean",
+        "sig_aVR_std",
+        "sig_aVL_mean",
+        "sig_aVL_std",
+        "sig_aVF_mean",
+        "sig_aVF_std",
+        "sig_V1_mean",
+        "sig_V1_std",
+        "sig_V2_mean",
+        "sig_V2_std",
+        "sig_V3_mean",
+        "sig_V3_std",
+        "sig_V4_mean",
+        "sig_V4_std",
+        "sig_V5_mean",
+        "sig_V5_std",
+        "sig_V6_mean",
+        "sig_V6_std",
+        "hrv_rr_mean",
+        "hrv_rr_std",
+        "hrv_n_peaks",
+        "delin_duracao_p_ms_mean",
+        "delin_duracao_p_ms_std",
+        "delin_intervalo_pr_ms_mean",
+        "delin_intervalo_pr_ms_std",
+        "delin_duracao_qrs_ms_mean",
+        "delin_duracao_qrs_ms_std",
+        "delin_intervalo_qt_ms_mean",
+        "delin_intervalo_qt_ms_std",
+        "delin_duracao_t_ms_mean",
+        "delin_duracao_t_ms_std",
+        "delin_n_batimentos"
+      ],
+      "stage1_metrics": {
+        "fc_min_bpm_num": {
+          "n": 246,
+          "mae": 14.62272129770403,
+          "mae_baseline": 27.735772357723576,
+          "correlacao": 0.810707766978671,
+          "aviso": null
+        },
+        "fc_media_bpm_num": {
+          "n": 250,
+          "mae": 12.022124042155555,
+          "mae_baseline": 24.828,
+          "correlacao": 0.8522268242270383,
+          "aviso": null
+        },
+        "fc_max_bpm_num": {
+          "n": 246,
+          "mae": 18.069760309646252,
+          "mae_baseline": 24.048780487804876,
+          "correlacao": 0.6407152483049704,
+          "aviso": null
+        },
+        "eixo_p_num": {
+          "n": 252,
+          "mae": 19.535259931818068,
+          "mae_baseline": 17.77964285714286,
+          "correlacao": 0.11532633089210166,
+          "aviso": null
+        },
+        "eixo_qrs_num": {
+          "n": 252,
+          "mae": 16.79637422687789,
+          "mae_baseline": 16.69123015873016,
+          "correlacao": 0.17220643114117437,
+          "aviso": null
+        },
+        "duracao_qrs_ms_num": {
+          "n": 252,
+          "mae": 4.8450154197913315,
+          "mae_baseline": 5.0396825396825395,
+          "correlacao": 0.46558726457897603,
+          "aviso": null
+        },
+        "intervalo_pr_ms_num": {
+          "n": 247,
+          "mae": 69.92975950281162,
+          "mae_baseline": 45.7085020242915,
+          "correlacao": 0.06289511267716516,
+          "aviso": null
+        },
+        "intervalo_qt_ms_num": {
+          "n": 252,
+          "mae": 22.958487415087117,
+          "mae_baseline": 21.11111111111111,
+          "correlacao": 0.07527369872300822,
+          "aviso": null
+        }
+      }
+    }
+  }
+]
